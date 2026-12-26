@@ -145,94 +145,6 @@
     align-items: center;
     gap: 12px;
     margin-bottom: 40px;
-    flex-wrap: wrap;
-  }
-
-  .topline-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .auth-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 6px 4px 12px;
-    border-radius: 999px;
-    background: var(--glass);
-    border: 1px solid var(--border);
-    border-top-color: var(--border-top);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-
-  .sync-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  .sync-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #64748b;
-    transition: background 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .sync-status.synced .sync-dot {
-    background: var(--green);
-    box-shadow: 0 0 8px var(--green);
-  }
-
-  .sync-status.syncing .sync-dot {
-    background: var(--blue);
-    box-shadow: 0 0 8px var(--blue);
-  }
-
-  .sync-status.error .sync-dot {
-    background: #f87171;
-    box-shadow: 0 0 8px #f87171;
-  }
-
-  .auth-user {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--text);
-    max-width: 140px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .auth-btn {
-    border: 1px solid var(--border);
-    border-top-color: var(--border-top);
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--text);
-    border-radius: 999px;
-    padding: 5px 11px;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    transition: all 0.2s ease;
-  }
-
-  .auth-btn:hover {
-    color: var(--green);
-    border-color: rgba(74, 222, 128, 0.4);
-    background: rgba(74, 222, 128, 0.1);
-  }
-
-  .auth-btn:disabled {
-    opacity: 0.6;
-    cursor: wait;
   }
 
   .brand {
@@ -1057,20 +969,10 @@
 <div class="shell">
   <div class="topline">
     <div class="brand">
-      <div class="brand-mark">U</div>
-      <span>UNSTABLE ARCHIVE</span>
+      <div class="brand-mark">UT</div>
+      <span>UNSTABLE TRACKER</span>
     </div>
-    <div class="topline-right">
-      <div class="auth-pill" aria-label="Account and cloud sync">
-        <span class="sync-status" id="sync-status">
-          <span class="sync-dot"></span>
-          <span id="sync-label">Local only</span>
-        </span>
-        <span class="auth-user" id="auth-user" hidden></span>
-        <button class="auth-btn" id="auth-btn" type="button">Sign in</button>
-      </div>
-      <a class="source-link" href="https://unstable-universe-mc.fandom.com/wiki/Episode_Order#Season_1" target="_blank" rel="noopener">Episode order ↗</a>
-    </div>
+    <a class="source-link" href="https://unstable-universe-mc.fandom.com/wiki/Episode_Order#Season_1" target="_blank" rel="noopener">Episode order ↗</a>
   </div>
 
   <header class="hero">
@@ -1147,29 +1049,12 @@
   <main id="seasons"></main>
 
   <footer class="footer">
-    <span id="footer-note">Progress is saved automatically on this device.</span>
+    <span>Progress is saved automatically on this device.</span>
     <button id="reset-button" type="button">Reset all progress</button>
   </footer>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
-import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signInWithRedirect,
-  signOut,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  getDoc,
-  setDoc,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
-
+<script>
 const EPISODES = [
   {"season": 1, "saga": "Exploits Saga", "title": "How to Destroy the Unstable SMP", "creator": "Spoke", "id": "ep-001"},
   {"season": 1, "saga": "Exploits Saga", "title": "This Button Destroys the World", "creator": "Parrot", "id": "ep-002"},
@@ -1340,48 +1225,24 @@ const EPISODES = [
   {"season": 3, "saga": "Kingdoms Saga", "title": "100,000 Player Minecraft War: Nether VS Overworld", "creator": "Parrot", "id": "ep-167"}
 ];
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBqvifQ1TLAcRJ0GtCfMcA4NFVBGGmx7VA",
-  authDomain: "unstable-tracker-f5b60.firebaseapp.com",
-  projectId: "unstable-tracker-f5b60",
-  storageBucket: "unstable-tracker-f5b60.firebasestorage.app",
-  messagingSenderId: "451414466033",
-  appId: "1:451414466033:web:dd10e2239a435d4f8cb850",
-  measurementId: "G-WBHRMMV60R"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
-
 const STORAGE_KEY = "unstable-universe-tracker-v6";
 const LEGACY_KEY = "unstable_tracker_v5_pro";
-const INITIAL_WATCHED_COUNT = 0;
+const INITIAL_WATCHED_COUNT = 26;
 const COLORS = { 1: "#60a5fa", 2: "#f472b6", 3: "#fb923c" };
-const VALID_IDS = new Set(EPISODES.map(ep => ep.id));
-
 let watched = loadProgress();
 let statusFilter = "all";
-let currentUser = null;
-let authBusy = false;
-
-function sanitizeIds(ids) {
-  if (!Array.isArray(ids)) return [];
-  return ids.filter(id => typeof id === "string" && VALID_IDS.has(id));
-}
 
 function loadProgress() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved !== null) {
       const parsed = JSON.parse(saved);
-      return new Set(sanitizeIds(parsed));
+      return new Set(Array.isArray(parsed) ? parsed : []);
     }
     const legacy = localStorage.getItem(LEGACY_KEY);
     if (legacy !== null) {
       const oldTitles = JSON.parse(legacy);
-      const migrated = EPISODES.filter(ep => Array.isArray(oldTitles) && oldTitles.includes(ep.title)).map(ep => ep.id);
+      const migrated = EPISODES.filter(ep => oldTitles.includes(ep.title)).map(ep => ep.id);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
       return new Set(migrated);
     }
@@ -1391,143 +1252,13 @@ function loadProgress() {
   return new Set(EPISODES.slice(0, INITIAL_WATCHED_COUNT).map(ep => ep.id));
 }
 
-function saveLocal() {
+function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...watched]));
   } catch (e) {
     console.warn("Progress could not be saved.", e);
   }
 }
-
-function setSyncState(state, text) {
-  const statusEl = document.getElementById("sync-status");
-  const labelEl = document.getElementById("sync-label");
-  statusEl.classList.remove("synced", "syncing", "error");
-  if (state) statusEl.classList.add(state);
-  labelEl.textContent = text;
-}
-
-function syncErrorLabel(error) {
-  switch (error?.code) {
-    case "permission-denied":
-      return "Sync blocked by Firestore rules";
-    case "unauthenticated":
-      return "Sign in again to sync";
-    case "unavailable":
-      return "Offline; saved on this device";
-    default:
-      return "Sync error; saved on this device";
-  }
-}
-
-async function save() {
-  saveLocal();
-  if (!currentUser) return;
-  setSyncState("syncing", "Syncing…");
-  try {
-    await setDoc(
-      doc(db, "users", currentUser.uid),
-      {
-        watchedIds: [...watched],
-        email: currentUser.email || null,
-        displayName: currentUser.displayName || null,
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
-    setSyncState("synced", "Synced");
-  } catch (err) {
-    console.error("Cloud sync failed:", err);
-    setSyncState("error", syncErrorLabel(err));
-  }
-}
-
-async function syncOnLogin(user) {
-  setSyncState("syncing", "Syncing…");
-  try {
-    const ref = doc(db, "users", user.uid);
-    const snap = await getDoc(ref);
-    const localIds = [...watched];
-    const merged = snap.exists()
-      ? [...new Set([...sanitizeIds(snap.data().watchedIds), ...localIds])]
-      : localIds;
-
-    watched = new Set(merged);
-    saveLocal();
-    render();
-
-    await setDoc(
-      ref,
-      {
-        watchedIds: merged,
-        email: user.email || null,
-        displayName: user.displayName || null,
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
-    setSyncState("synced", "Synced");
-  } catch (err) {
-    console.error("Initial cloud sync failed:", err);
-    setSyncState("error", syncErrorLabel(err));
-  }
-}
-
-function refreshAuthUI() {
-  const btn = document.getElementById("auth-btn");
-  const userEl = document.getElementById("auth-user");
-  const footerNote = document.getElementById("footer-note");
-
-  btn.disabled = authBusy;
-  if (currentUser) {
-    userEl.hidden = false;
-    userEl.textContent = currentUser.displayName || currentUser.email || "Signed in";
-    btn.textContent = "Sign out";
-    footerNote.textContent = `Synced to Firebase as ${currentUser.email || currentUser.displayName || "user"}.`;
-  } else {
-    userEl.hidden = true;
-    userEl.textContent = "";
-    btn.textContent = authBusy ? "Signing in…" : "Sign in";
-    setSyncState("", "Local only");
-    footerNote.textContent = "Progress is saved automatically on this device.";
-  }
-}
-
-document.getElementById("auth-btn").addEventListener("click", async () => {
-  if (authBusy) return;
-  authBusy = true;
-  refreshAuthUI();
-  try {
-    if (currentUser) {
-      await signOut(auth);
-    } else {
-      await signInWithPopup(auth, provider);
-    }
-  } catch (err) {
-    if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
-      try {
-        await signInWithRedirect(auth, provider);
-        return;
-      } catch (redirectErr) {
-        console.error("Redirect sign-in error:", redirectErr);
-      }
-    } else if (err?.code !== "auth/popup-closed-by-user") {
-      console.error("Authentication error:", err);
-      setSyncState("error", "Sign-in failed");
-    }
-  } finally {
-    authBusy = false;
-    refreshAuthUI();
-  }
-});
-
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
-  refreshAuthUI();
-  if (user) {
-    await syncOnLogin(user);
-  }
-});
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, ch => ({
@@ -1764,7 +1495,6 @@ document.getElementById("reset-button").addEventListener("click", () => {
   render();
 });
 
-refreshAuthUI();
 render();
 </script>
 </body>
