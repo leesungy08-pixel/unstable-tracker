@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080a0f">
+<title>Unstable Universe — Episode Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #080a0f;
+    --glass: rgba(17, 22, 34, 0.58);
+    --glass-hover: rgba(25, 33, 50, 0.72);
+    --glass-strong: rgba(14, 18, 28, 0.74);
+    --glass-watched: rgba(14, 30, 22, 0.52);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-bright: rgba(255, 255, 255, 0.15);
+    --border-top: rgba(255, 255, 255, 0.14);
+    --green: #4ade80;
+    --green-dim: #22c55e;
+    --green-soft: rgba(74, 222, 128, 0.14);
+    --green-glow: rgba(74, 222, 128, 0.25);
+    --text: #eef2fa;
+    --muted: #8492a9;
+    --dim: #b4c0d3;
+    --blue: #60a5fa;
+    --pink: #f472b6;
+    --orange: #fb923c;
+    --purple: #a78bfa;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Figtree', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Ambient Background Orbs & Subtle Grid for Dimensional Glass Blur */
+  .ambient-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(22, 42, 32, 0.55) 0%, transparent 55%),
+      linear-gradient(180deg, #080a0f 0%, #07090e 100%);
+  }
+
+  .ambient-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 50% 25%, black 20%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 25%, black 20%, transparent 80%);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: 0.45;
+    will-change: transform;
+  }
+
+  .orb-emerald {
+    width: 540px;
+    height: 540px;
+    top: -140px;
+    left: 12%;
+    background: radial-gradient(circle, rgba(74, 222, 128, 0.34), rgba(16, 185, 129, 0.08) 70%, transparent);
+    animation: floatOrb1 18s ease-in-out infinite alternate;
+  }
+
+  .orb-blue {
+    width: 480px;
+    height: 480px;
+    top: 26%;
+    right: -8%;
+    background: radial-gradient(circle, rgba(96, 165, 250, 0.28), rgba(59, 130, 246, 0.06) 70%, transparent);
+    animation: floatOrb2 22s ease-in-out infinite alternate;
+  }
+
+  .orb-violet {
+    width: 520px;
+    height: 520px;
+    bottom: 6%;
+    left: -10%;
+    background: radial-gradient(circle, rgba(167, 139, 250, 0.24), rgba(244, 114, 182, 0.08) 70%, transparent);
+    animation: floatOrb3 25s ease-in-out infinite alternate;
+  }
+
+  @keyframes floatOrb1 {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(40px, 35px, 0) scale(1.08); }
+  }
+  @keyframes floatOrb2 {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(-45px, 50px, 0) scale(1.06); }
+  }
+  @keyframes floatOrb3 {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(50px, -40px, 0) scale(1.05); }
+  }
+
+  button, input, select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  .shell {
+    max-width: 1040px;
+    margin: auto;
+    padding: 44px 24px 88px;
+    position: relative;
+  }
+
+  /* Top Header Bar */
+  .topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--dim);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    color: #051309;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 16px;
+    box-shadow: 0 4px 18px rgba(74, 222, 128, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .source-link {
+    color: var(--dim);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: all 0.2s ease;
+  }
+
+  .source-link:hover {
+    color: var(--green);
+    border-color: rgba(74, 222, 128, 0.35);
+    background: rgba(74, 222, 128, 0.08);
+    transform: translateY(-1px);
+  }
+
+  /* Hero Section */
+  .hero {
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 6.8vw, 4.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.06em;
+    margin: 0;
+    font-weight: 900;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, #4ade80 0%, #86efac 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 14px 0 0;
+    font-weight: 500;
+  }
+
+  /* Up Next Quick-Jump Pill */
+  .up-next-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    border-radius: 14px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-top-color: var(--border-top);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    color: var(--text);
+    text-align: left;
+    max-width: 340px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    transition: all 0.2s ease;
+  }
+
+  .up-next-pill:hover {
+    background: var(--glass-hover);
+    border-color: rgba(74, 222, 128, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 20px rgba(74, 222, 128, 0.12);
+  }
+
+  .up-next-pill.hidden {
+    display: none;
+  }
+
+  .up-next-badge {
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #051309;
+    background: var(--green);
+    padding: 4px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .up-next-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .up-next-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .up-next-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Sticky Frosted Glass Dashboard */
+  .dashboard {
+    position: sticky;
+    top: 14px;
+    z-index: 20;
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
+    border-top: 1px solid var(--border-top);
+    border-radius: 22px;
+    padding: 22px 24px;
+    margin: 26px 0 32px;
+    backdrop-filter: blur(24px) saturate(165%);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    box-shadow:
+      0 22px 55px rgba(0, 0, 0, 0.58),
+      0 0 0 1px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 16px;
+    align-items: end;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .big-number {
+    font-size: 31px;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .big-number small {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .progress-track {
+    height: 10px;
+    background: rgba(6, 9, 15, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 18px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #16a34a 0%, #4ade80 65%, #86efac 100%);
+    border-radius: 999px;
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.5);
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 9px;
+  }
+
+  #progress-fraction {
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Frosted Search & Filter Controls */
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 170px 165px;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    width: 15px;
+    height: 15px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .field {
+    height: 44px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-top-color: var(--border-top);
+    border-radius: 12px;
+    color: var(--text);
+    padding: 0 14px;
+    outline: none;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+
+  .search-wrap .field {
+    padding-left: 38px;
+  }
+
+  select.field {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238492a9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    cursor: pointer;
+  }
+
+  select.field option {
+    background-color: #111622;
+    color: var(--text);
+  }
+
+  .field:hover {
+    background-color: var(--glass-hover);
+    border-color: var(--border-bright);
+  }
+
+  .field:focus {
+    background-color: var(--glass-hover);
+    border-color: rgba(74, 222, 128, 0.55);
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.14), 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .field::placeholder {
+    color: #6b7890;
+    font-weight: 500;
+  }
+
+  .filter-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-top-color: var(--border-top);
+    padding: 4px;
+    border-radius: 12px;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 14px;
+    border-radius: 9px;
+    transition: all 0.18s ease;
+  }
+
+  .tab:hover {
+    color: var(--text);
+  }
+
+  .tab.active {
+    background: rgba(255, 255, 255, 0.11);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+
+  .result-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  /* Season Sections */
+  .season {
+    margin: 36px 0 48px;
+    scroll-margin-top: 185px;
+  }
+
+  .season-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .season-kicker {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 900;
+  }
+
+  .season-title {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    margin: 2px 0 0;
+  }
+
+  .season-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .season-count {
+    font-size: 12px;
+    color: var(--dim);
+    font-weight: 800;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .season-action {
+    border: 1px solid var(--border);
+    border-top-color: var(--border-top);
+    background: var(--glass);
+    color: var(--dim);
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: all 0.18s ease;
+  }
+
+  .season-action:hover {
+    color: var(--green);
+    background: rgba(74, 222, 128, 0.1);
+    border-color: rgba(74, 222, 128, 0.4);
+    transform: translateY(-1px);
+  }
+
+  .season-track {
+    height: 5px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .season-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Glass Episode Cards */
+  .episode-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .episode {
+    display: grid;
+    grid-template-columns: 24px 40px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-top-color: rgba(255, 255, 255, 0.11);
+    border-radius: 14px;
+    backdrop-filter: blur(12px) saturate(135%);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    transition:
+      background 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+    cursor: pointer;
+    min-width: 0;
+    position: relative;
+  }
+
+  .episode:hover {
+    background: var(--glass-hover);
+    border-color: var(--border-bright);
+    transform: translateX(4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  }
+
+  .episode:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  .episode.up-next {
+    border-color: rgba(74, 222, 128, 0.38);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(74, 222, 128, 0.14);
+  }
+
+  .episode.watched {
+    background: var(--glass-watched);
+    border-color: rgba(74, 222, 128, 0.14);
+    border-top-color: rgba(74, 222, 128, 0.18);
+  }
+
+  .episode.watched:hover {
+    background: rgba(19, 40, 29, 0.65);
+    border-color: rgba(74, 222, 128, 0.26);
+  }
+
+  .check {
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    color: #051309;
+    transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .episode:hover .check {
+    border-color: rgba(74, 222, 128, 0.6);
+  }
+
+  .watched .check {
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    border-color: var(--green);
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.35);
+  }
+
+  .check svg {
+    width: 13px;
+    height: 13px;
+    stroke: #051309;
+    stroke-width: 3.2;
+    fill: none;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .watched .check svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .ep-num {
+    font-size: 11px;
+    color: #72819b;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ep-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--text);
+  }
+
+  .watched .ep-title {
+    color: #88988b;
+    text-decoration: line-through;
+    text-decoration-color: rgba(100, 123, 104, 0.7);
+  }
+
+  .ep-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .next-tag {
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(74, 222, 128, 0.16);
+    color: var(--green);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    white-space: nowrap;
+  }
+
+  /* Creator Badges */
+  .creator {
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 7px;
+    white-space: nowrap;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+  }
+
+  .creator-parrot {
+    background: rgba(27, 53, 82, 0.72);
+    color: #88c0ff;
+    border-color: rgba(96, 165, 250, 0.25);
+  }
+
+  .creator-spoke {
+    background: rgba(48, 35, 75, 0.72);
+    color: #c8adff;
+    border-color: rgba(167, 139, 250, 0.25);
+  }
+
+  .creator-wemmbu {
+    background: rgba(72, 35, 52, 0.72);
+    color: #ffa1cc;
+    border-color: rgba(244, 114, 182, 0.25);
+  }
+
+  .creator-flame {
+    background: rgba(73, 43, 19, 0.72);
+    color: #ffc582;
+    border-color: rgba(251, 146, 60, 0.25);
+  }
+
+  /* Action Buttons */
+  .ep-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ep-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    border-top-color: rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--dim);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: all 0.16s ease;
+  }
+
+  .ep-btn:hover {
+    background: rgba(74, 222, 128, 0.12);
+    color: var(--green);
+    border-color: rgba(74, 222, 128, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .ep-btn.copied {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: var(--green);
+  }
+
+  /* Empty State */
+  .empty {
+    padding: 46px 20px;
+    text-align: center;
+    background: var(--glass);
+    border: 1px dashed var(--border-bright);
+    border-radius: 16px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-top: 22px;
+    margin-top: 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .footer button {
+    border: 1px solid rgba(248, 113, 113, 0.22);
+    background: rgba(248, 113, 113, 0.08);
+    color: #fca5a5;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    backdrop-filter: blur(8px);
+    transition: all 0.18s ease;
+  }
+
+  .footer button:hover {
+    background: rgba(248, 113, 113, 0.16);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 720px) {
+    .hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .up-next-pill {
+      max-width: 100%;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 650px) {
+    .shell {
+      padding: 26px 14px 60px;
+    }
+    .topline {
+      margin-bottom: 28px;
+    }
+    .source-link {
+      font-size: 11px;
+      padding: 6px 11px;
+    }
+    .dashboard {
+      padding: 16px 18px;
+      top: 8px;
+      border-radius: 18px;
+    }
+    .stats {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stats .stat-main {
+      grid-column: 1 / -1;
+    }
+    .big-number {
+      font-size: 26px;
+    }
+    .toolbar {
+      grid-template-columns: 1fr 1fr;
+    }
+    .toolbar .search-wrap {
+      grid-column: 1 / -1;
+    }
+    .filter-row {
+      align-items: flex-start;
+    }
+    .tabs {
+      width: 100%;
+    }
+    .tab {
+      flex: 1;
+      padding: 8px 6px;
+    }
+    .result-count {
+      width: 100%;
+      text-align: right;
+    }
+    .season-title {
+      font-size: 21px;
+    }
+    .season-head {
+      align-items: center;
+    }
+    .season-right {
+      gap: 8px;
+    }
+    .season-action {
+      font-size: 9px;
+      padding: 7px 9px;
+    }
+    .episode {
+      grid-template-columns: 22px 32px minmax(0, 1fr);
+      gap: 9px;
+      padding: 12px;
+    }
+    .ep-tags {
+      grid-column: 3;
+      justify-self: start;
+      margin-top: 1px;
+    }
+    .ep-actions {
+      grid-column: 3;
+      justify-self: start;
+      margin-top: 2px;
+    }
+    .ep-title {
+      font-size: 13px;
+    }
+    .footer {
+      font-size: 11px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<!-- Ambient Blurred Glow Layers for Dimensional Glassmorphism -->
+<div class="ambient-backdrop" aria-hidden="true">
+  <div class="orb orb-emerald"></div>
+  <div class="orb orb-blue"></div>
+  <div class="orb orb-violet"></div>
+</div>
+
+<div class="shell">
+  <div class="topline">
+    <div class="brand">
+      <div class="brand-mark">UT</div>
+      <span>UNSTABLE TRACKER</span>
+    </div>
+    <a class="source-link" href="https://unstable-universe-mc.fandom.com/wiki/Episode_Order#Season_1" target="_blank" rel="noopener">Episode order ↗</a>
+  </div>
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-dot"></span> Your viewing history</div>
+      <h1>Unstable <span>Universe.</span></h1>
+      <p>The complete story, one episode at a time.</p>
+    </div>
+
+    <!-- Quick-Jump Pill to Next Unwatched Episode -->
+    <button class="up-next-pill" id="up-next-pill" type="button" title="Jump to next unwatched episode">
+      <span class="up-next-badge">Up Next</span>
+      <span class="up-next-text">
+        <span class="up-next-label" id="up-next-meta">Episode 027 • Spoke</span>
+        <span class="up-next-title" id="up-next-title">The End of the Minecraft Mafia</span>
+      </span>
+    </button>
+  </header>
+
+  <section class="dashboard" aria-label="Viewing progress">
+    <div class="stats">
+      <div class="stat-main">
+        <div class="stat-label">Journey completion</div>
+        <div class="big-number"><span id="watched-total">26</span><small> / <span id="episode-total">0</span> episodes</small></div>
+      </div>
+      <div>
+        <div class="stat-label">Completed</div>
+        <div class="big-number" id="percentage">0%</div>
+      </div>
+      <div>
+        <div class="stat-label">Remaining</div>
+        <div class="big-number" id="remaining">0</div>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="overall-fill"></div></div>
+    <div class="progress-meta">
+      <span id="progress-caption">Keep the story going.</span>
+      <span id="progress-fraction">26 / 0</span>
+    </div>
+  </section>
+
+  <section class="toolbar" aria-label="Episode controls">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input class="field" id="search" type="search" placeholder="Search episode titles…" autocomplete="off" aria-label="Search episodes">
+    </div>
+    <select class="field" id="creator-filter" aria-label="Filter by creator">
+      <option value="all">All creators</option>
+      <option value="parrot">Parrot</option>
+      <option value="spoke">Spoke</option>
+      <option value="wemmbu">Wemmbu</option>
+      <option value="flame">Flame</option>
+    </select>
+    <select class="field" id="season-filter" aria-label="Filter by season">
+      <option value="all">All seasons</option>
+      <option value="1">Season 1</option>
+      <option value="2">Season 2</option>
+      <option value="3">Season 3</option>
+    </select>
+  </section>
+
+  <div class="filter-row">
+    <div class="tabs" role="group" aria-label="Watch status">
+      <button class="tab active" data-status="all" type="button">All</button>
+      <button class="tab" data-status="unwatched" type="button">Unwatched</button>
+      <button class="tab" data-status="watched" type="button">Watched</button>
+    </div>
+    <div class="result-count" id="result-count">Showing all episodes</div>
+  </div>
+
+  <main id="seasons"></main>
+
+  <footer class="footer">
+    <span>Progress is saved automatically on this device.</span>
+    <button id="reset-button" type="button">Reset all progress</button>
+  </footer>
+</div>
+
+<script>
+const EPISODES = [
+  {"season": 1, "saga": "Exploits Saga", "title": "How to Destroy the Unstable SMP", "creator": "Spoke", "id": "ep-001"},
+  {"season": 1, "saga": "Exploits Saga", "title": "This Button Destroys the World", "creator": "Parrot", "id": "ep-002"},
+  {"season": 1, "saga": "Exploits Saga", "title": "Breaking Into Minecraft's Most Illegal Vault", "creator": "Wemmbu", "id": "ep-003"},
+  {"season": 1, "saga": "Exploits Saga", "title": "How I Stole 10,356,000 Duped Items", "creator": "Spoke", "id": "ep-004"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Uncovered Minecraft's Greatest Secret", "creator": "Parrot", "id": "ep-005"},
+  {"season": 1, "saga": "Exploits Saga", "title": "It's Impossible to Catch this Player", "creator": "Wemmbu", "id": "ep-006"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Broke into Minecraft's Most Secure Prison", "creator": "Parrot", "id": "ep-007"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Created Minecraft's Greatest Civilization", "creator": "Wemmbu", "id": "ep-008"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Got Hunted by Minecraft's Deadliest Players", "creator": "Parrot", "id": "ep-009"},
+  {"season": 1, "saga": "Exploits Saga", "title": "Why I Destroyed the Unstable SMP", "creator": "Wemmbu", "id": "ep-010"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Bankrupted Minecraft's Richest Civilization", "creator": "Spoke", "id": "ep-011"},
+  {"season": 1, "saga": "Exploits Saga", "title": "It's Impossible to Find this Player", "creator": "Parrot", "id": "ep-012"},
+  {"season": 1, "saga": "Exploits Saga", "title": "Unstable SMP: The PrinceZam Empire War", "creator": "Wemmbu", "id": "ep-013"},
+  {"season": 1, "saga": "Exploits Saga", "title": "Escaping Proton: Minecraft's Most Secure Prison", "creator": "Parrot", "id": "ep-014"},
+  {"season": 1, "saga": "Exploits Saga", "title": "How I Escaped Minecraft's Largest Prison", "creator": "Wemmbu", "id": "ep-015"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Built Minecraft's Safest Civilization", "creator": "Parrot", "id": "ep-016"},
+  {"season": 1, "saga": "Exploits Saga", "title": "How I Solved Minecraft's Largest Escape Room", "creator": "Wemmbu", "id": "ep-017"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Survived Minecraft's Most Corrupt City", "creator": "Parrot", "id": "ep-018"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Got Hunted by the Minecraft Mafia", "creator": "Spoke", "id": "ep-019"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Discovered a Minecraft Sky Civilization", "creator": "Wemmbu", "id": "ep-020"},
+  {"season": 1, "saga": "Exploits Saga", "title": "The Search for Minecraft's Far Lands", "creator": "Parrot", "id": "ep-021"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Infiltrated The Minecraft Mafia", "creator": "Spoke", "id": "ep-022"},
+  {"season": 1, "saga": "Exploits Saga", "title": "I Mastered Minecraft Combat", "creator": "Wemmbu", "id": "ep-023"},
+  {"season": 1, "saga": "Exploits Saga", "title": "Unstable SMP: The First War", "creator": "Parrot", "id": "ep-024"},
+  {"season": 1, "saga": "Exploits Saga", "title": "Unstable SMP: Doomsday", "creator": "Parrot", "id": "ep-025"},
+  {"season": 1, "saga": "Exploits Saga", "title": "Unstable SMP: The Mafia", "creator": "Wemmbu", "id": "ep-026"},
+  {"season": 1, "saga": "Exploits Saga", "title": "The End of the Minecraft Mafia", "creator": "Spoke", "id": "ep-027"},
+  {"season": 2, "saga": "Worlds Saga", "title": "Unstable SMP: After The Mafia", "creator": "Wemmbu", "id": "ep-028"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Got Hunted by the World's Best Minecraft Player", "creator": "Parrot", "id": "ep-029"},
+  {"season": 2, "saga": "Worlds Saga", "title": "Unstable SMP: The Eggchan Empire", "creator": "Wemmbu", "id": "ep-030"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Got Hunted by a Minecraft Redstone Genius", "creator": "Parrot", "id": "ep-031"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Spent 100 Days Hidden in a Secret Minecraft Base...", "creator": "Spoke", "id": "ep-032"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored A Deserted Minecraft Civilization", "creator": "Wemmbu", "id": "ep-033"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Got Hunted by Minecraft Bounty Hunters", "creator": "Parrot", "id": "ep-034"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Survived 100 Days Inside a Hidden Base", "creator": "Spoke", "id": "ep-035"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored an Abandoned Minecraft Civilization", "creator": "Wemmbu", "id": "ep-036"},
+  {"season": 2, "saga": "Worlds Saga", "title": "100 Days Hidden in a Minecraft Chunk Base", "creator": "Spoke", "id": "ep-037"},
+  {"season": 2, "saga": "Worlds Saga", "title": "How I SURVIVED the Unstable SMP", "creator": "Wemmbu", "id": "ep-038"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Became Immortal on a Hardcore Minecraft SMP", "creator": "Flame", "id": "ep-039"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Got Hunted by a Minecraft Hacker", "creator": "Parrot", "id": "ep-040"},
+  {"season": 2, "saga": "Worlds Saga", "title": "SOLO Player VS Toxic Minecraft Team", "creator": "Flame", "id": "ep-041"},
+  {"season": 2, "saga": "Worlds Saga", "title": "How I HUNTED the Unstable SMP", "creator": "Wemmbu", "id": "ep-042"},
+  {"season": 2, "saga": "Worlds Saga", "title": "How I DESTROYED a Hardcore Minecraft SMP", "creator": "Wemmbu", "id": "ep-043"},
+  {"season": 2, "saga": "Worlds Saga", "title": "100 Days TRAPPED in a Minecraft Void Base", "creator": "Spoke", "id": "ep-044"},
+  {"season": 2, "saga": "Worlds Saga", "title": "Hunting a Minecraft Player Who Doesn't Exist", "creator": "Parrot", "id": "ep-045"},
+  {"season": 2, "saga": "Worlds Saga", "title": "SOLO Player VS Toxic Minecraft Clan", "creator": "Flame", "id": "ep-046"},
+  {"season": 2, "saga": "Worlds Saga", "title": "How I SAVED the Unstable SMP", "creator": "Wemmbu", "id": "ep-047"},
+  {"season": 2, "saga": "Worlds Saga", "title": "SOLO Player VS Toxic Minecraft Civilization", "creator": "Flame", "id": "ep-048"},
+  {"season": 2, "saga": "Worlds Saga", "title": "How I SURVIVED a Hardcore Minecraft Tournament", "creator": "Wemmbu", "id": "ep-049"},
+  {"season": 2, "saga": "Worlds Saga", "title": "Escaping Paragon: The Perfect Minecraft Prison", "creator": "Parrot", "id": "ep-050"},
+  {"season": 2, "saga": "Worlds Saga", "title": "Dominating Minecraft's Deadliest PVP Tournament", "creator": "Flame", "id": "ep-051"},
+  {"season": 2, "saga": "Worlds Saga", "title": "SOLO Player VS Minecraft Bounty Hunters", "creator": "Flame", "id": "ep-052"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored Beyond the Minecraft Farlands", "creator": "Wemmbu", "id": "ep-053"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored Beyond the Minecraft Fartherlands", "creator": "Wemmbu", "id": "ep-054"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Got REVENGE on the Unstable SMP", "creator": "Flame", "id": "ep-055"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Manipulated 1000 Players on the Unstable SMP", "creator": "Spoke", "id": "ep-056"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Almost DIED on a Hardcore Minecraft SMP", "creator": "Flame", "id": "ep-057"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored to the END of the Minecraft Farlands", "creator": "Wemmbu", "id": "ep-058"},
+  {"season": 2, "saga": "Worlds Saga", "title": "Minecraft Combat Master VS Mace Pro", "creator": "Flame", "id": "ep-059"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored Beyond the Minecraft Void", "creator": "Wemmbu", "id": "ep-060"},
+  {"season": 2, "saga": "Worlds Saga", "title": "Unstable SMP: The Great Farm War", "creator": "Flame", "id": "ep-061"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Joined The World's Largest Minecraft Server", "creator": "Parrot", "id": "ep-062"},
+  {"season": 2, "saga": "Worlds Saga", "title": "1000 Players Hunt Me in Hardcore Minecraft", "creator": "Spoke", "id": "ep-063"},
+  {"season": 2, "saga": "Worlds Saga", "title": "SOLO Player VS World's Largest Minecraft Server", "creator": "Flame", "id": "ep-064"},
+  {"season": 2, "saga": "Worlds Saga", "title": "Orbital Strike Cannon vs Unstable SMP", "creator": "Wemmbu", "id": "ep-065"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Became POWERFUL on a Hardcore Minecraft Server", "creator": "Flame", "id": "ep-066"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Survived a 2000 Player Minecraft Siege", "creator": "Flame", "id": "ep-067"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Found a Minecraft City that No One Else Can See", "creator": "Parrot", "id": "ep-068"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored the Sunken Civilization", "creator": "Wemmbu", "id": "ep-069"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Built the World's Hardest Minecraft Escape Room", "creator": "Spoke", "id": "ep-070"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Infiltrated the Secret Underworld Kingdom", "creator": "Flame", "id": "ep-071"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Became the Most Wanted Player in the Unstable Universe", "creator": "Parrot", "id": "ep-072"},
+  {"season": 2, "saga": "Worlds Saga", "title": "How I Bankrupted an Entire Minecraft Civilization", "creator": "Wemmbu", "id": "ep-073"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Spent 100 Days in a Moving Minecraft Base", "creator": "Spoke", "id": "ep-074"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Fought the World's Deadliest Minecraft Boss", "creator": "Flame", "id": "ep-075"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored Beyond the Minecraft Border", "creator": "Wemmbu", "id": "ep-076"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Built a 1000 Player Prison in Minecraft", "creator": "Parrot", "id": "ep-077"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Stole the King's Crown on the Unstable SMP", "creator": "Spoke", "id": "ep-078"},
+  {"season": 2, "saga": "Worlds Saga", "title": "The Final War for the Unstable Universe", "creator": "Flame", "id": "ep-079"},
+  {"season": 2, "saga": "Worlds Saga", "title": "A New Beginning: The Aftermath", "creator": "Parrot", "id": "ep-080"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Survived 100 Days in an Abandoned World", "creator": "Spoke", "id": "ep-081"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Found the Last Player on the Server", "creator": "Wemmbu", "id": "ep-082"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Became the Strongest Assassin in Minecraft", "creator": "Flame", "id": "ep-083"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Got Hunted by the Unstable Universe Creator", "creator": "Parrot", "id": "ep-084"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored the Secret History of the Unstable SMP", "creator": "Wemmbu", "id": "ep-085"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Built a Secret Civilization Inside a Mountain", "creator": "Spoke", "id": "ep-086"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Captured the Most Illegal Items in Minecraft", "creator": "Flame", "id": "ep-087"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Survived the Coldest Civilization in Minecraft", "creator": "Parrot", "id": "ep-088"},
+  {"season": 2, "saga": "Worlds Saga", "title": "How I Escaped the World's Most High-Tech Prison", "creator": "Wemmbu", "id": "ep-089"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Spent 100 Days as a Minecraft Bounty Hunter", "creator": "Spoke", "id": "ep-090"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Became the Lord of the Underworld", "creator": "Flame", "id": "ep-091"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Found the Missing Link in the Unstable Universe", "creator": "Parrot", "id": "ep-092"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored the Abandoned Labs of the Far Lands", "creator": "Wemmbu", "id": "ep-093"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Built the Largest Automation in Minecraft History", "creator": "Spoke", "id": "ep-094"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Infiltrated the Richest Kingdom in Minecraft", "creator": "Flame", "id": "ep-095"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Spent 100 Days in a Secret Sky Base", "creator": "Spoke", "id": "ep-096"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored the Minecraft Abyss", "creator": "Wemmbu", "id": "ep-097"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Created an Unbeatable Minecraft Defense", "creator": "Flame", "id": "ep-098"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Got Hunted by the Minecraft Mafia: Part 2", "creator": "Parrot", "id": "ep-099"},
+  {"season": 2, "saga": "Worlds Saga", "title": "How I Destroyed the World's Safest Kingdom", "creator": "Wemmbu", "id": "ep-100"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Stole the Most Expensive Item in Minecraft", "creator": "Spoke", "id": "ep-101"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Became a Hardcore Minecraft Mercenary", "creator": "Flame", "id": "ep-102"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Built the Ultimate Minecraft Kingdom", "creator": "Parrot", "id": "ep-103"},
+  {"season": 2, "saga": "Worlds Saga", "title": "The Mystery of the Missing Players", "creator": "Wemmbu", "id": "ep-104"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Captured the Unstable SMP's Greatest Outlaw", "creator": "Spoke", "id": "ep-105"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Explored the Forbidden Minecraft Dimension", "creator": "Wemmbu", "id": "ep-106"},
+  {"season": 2, "saga": "Worlds Saga", "title": "How I Destroyed an Unbeatable Civilization", "creator": "Flame", "id": "ep-107"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Got Hunted by a Professional Minecraft Stalker", "creator": "Parrot", "id": "ep-108"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Infiltrated the Unstable SMP Election", "creator": "Spoke", "id": "ep-109"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Survived the Fall of my Minecraft Civilization", "creator": "Wemmbu", "id": "ep-110"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Became the Most Powerful Assassin in Minecraft", "creator": "Flame", "id": "ep-111"},
+  {"season": 2, "saga": "Worlds Saga", "title": "How I Won the Unstable SMP Election", "creator": "Parrot", "id": "ep-112"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Spent 100 Days in a Secret Forest Base", "creator": "Spoke", "id": "ep-113"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Created the Largest Empire in Minecraft History", "creator": "Wemmbu", "id": "ep-114"},
+  {"season": 2, "saga": "Worlds Saga", "title": "I Fought a War Against my Best Friend", "creator": "Flame", "id": "ep-115"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Joined the World's Largest Minecraft Server", "creator": "Wemmbu", "id": "ep-116"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Became a Minecraft Combat Master", "creator": "Flame", "id": "ep-117"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "100 Days as King of the Unstable SMP", "creator": "Parrot", "id": "ep-118"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Minecraft Trapper VS Elite Bounty Hunters", "creator": "Spoke", "id": "ep-119"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Survived 100 Days on a Hardcore Minecraft Server", "creator": "Flame", "id": "ep-120"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Minecraft Pro VS 1000 Player Civilization", "creator": "Wemmbu", "id": "ep-121"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Exposed a Corrupt Minecraft Civilization", "creator": "Parrot", "id": "ep-122"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Searching for 100 Players Who Went Missing", "creator": "Spoke", "id": "ep-123"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Explored the Minecraft Mist", "creator": "Flame", "id": "ep-124"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Searching for a Civilization that Doesn't Exist", "creator": "Parrot", "id": "ep-125"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Searching For 1000 Players Who Went Missing", "creator": "Spoke", "id": "ep-126"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "1000 Players Simulate MIST War in Minecraft", "creator": "Flame", "id": "ep-127"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Got Hunted by the World's Deadliest Assassin", "creator": "Wemmbu", "id": "ep-128"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Created the World's Largest Minecraft Army", "creator": "Parrot", "id": "ep-129"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Finding 1000 Players Who Went Missing", "creator": "Spoke", "id": "ep-130"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Searching For My Friend Who Went Missing", "creator": "Wemmbu", "id": "ep-131"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Joined the World's Largest Minecraft Army", "creator": "Flame", "id": "ep-132"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Unstable SMP: Civil War", "creator": "Parrot", "id": "ep-133"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "1000 Players Simulate UNDERGROUND Civilization in Minecraft", "creator": "Wemmbu", "id": "ep-134"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "1000 Players Simulate PRISON in Hardcore Minecraft", "creator": "Spoke", "id": "ep-135"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Went to WAR on a Hardcore Minecraft SMP", "creator": "Wemmbu", "id": "ep-136"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "1000 VS 1000 Player Minecraft Civil War", "creator": "Flame", "id": "ep-137"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Unstable SMP: Civil War FINALE", "creator": "Parrot", "id": "ep-138"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "1000 Players Simulate THE PURGE in Minecraft", "creator": "Wemmbu", "id": "ep-139"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Became the Strongest on a Hardcore Minecraft Server", "creator": "Flame", "id": "ep-140"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "1000 Players Simulate HUNGER GAMES in Hardcore Minecraft", "creator": "Spoke", "id": "ep-141"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Got Hunted By the World's Deadliest Minecraft Player", "creator": "Flame", "id": "ep-142"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Unstable SMP: Purgatory", "creator": "Spoke", "id": "ep-143"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Got Trained By a Minecraft Combat Master", "creator": "Flame", "id": "ep-144"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Minecraft's Best Players Simulate PVP Tournament", "creator": "Flame", "id": "ep-145"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "1000 Players Build END Civilization in Hardcore Minecraft", "creator": "Spoke", "id": "ep-146"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Built Minecraft's Most Advanced Civilization", "creator": "Parrot", "id": "ep-147"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Created Minecraft's Greatest Military", "creator": "Spoke", "id": "ep-148"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Exposed Minecraft's \"Strongest\" Player", "creator": "Flame", "id": "ep-149"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "How I Destroyed an Entire Minecraft Civilization", "creator": "Wemmbu", "id": "ep-150"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "1000 Players Simulate Mining Prison in Minecraft", "creator": "Parrot", "id": "ep-151"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Exploring Minecraft’s Forgotten Dimension", "creator": "Spoke", "id": "ep-152"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Searching for a Vault that Doesn't Exist", "creator": "Flame", "id": "ep-153"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "How I Saved the World's Largest Minecraft Server", "creator": "Wemmbu", "id": "ep-154"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Created Minecraft's Greatest Empire", "creator": "Spoke", "id": "ep-155"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Escaping the Minecraft Underworld", "creator": "Parrot", "id": "ep-156"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Escaping Terminus: The Deadliest Minecraft Prison", "creator": "Flame", "id": "ep-157"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "1000 Players Simulate End Prison in Minecraft", "creator": "Parrot", "id": "ep-158"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "10,000 Players Simulate COLD WAR in Minecraft", "creator": "Spoke", "id": "ep-159"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "10,000 Player Minecraft War: Nether VS Overworld", "creator": "Parrot", "id": "ep-160"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "10,000 Player Minecraft War: Nether VS Overworld", "creator": "Parrot", "id": "ep-161"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "10,000 Players Simulate WORLD WAR in Minecraft", "creator": "Spoke", "id": "ep-162"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "50,000 Player Minecraft War: Nether VS Overworld", "creator": "Parrot", "id": "ep-163"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "I Explored Beyond the Minecraft Nether", "creator": "Wemmbu", "id": "ep-164"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "Protecting the Tomb of the Minecraft Mafia", "creator": "Flame", "id": "ep-165"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "10,000 Minecraft Player War: END vs NETHER", "creator": "Spoke", "id": "ep-166"},
+  {"season": 3, "saga": "Kingdoms Saga", "title": "100,000 Player Minecraft War: Nether VS Overworld", "creator": "Parrot", "id": "ep-167"}
+];
+
+const STORAGE_KEY = "unstable-universe-tracker-v6";
+const LEGACY_KEY = "unstable_tracker_v5_pro";
+const INITIAL_WATCHED_COUNT = 26;
+const COLORS = { 1: "#60a5fa", 2: "#f472b6", 3: "#fb923c" };
+let watched = loadProgress();
+let statusFilter = "all";
+
+function loadProgress() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved !== null) {
+      const parsed = JSON.parse(saved);
+      return new Set(Array.isArray(parsed) ? parsed : []);
+    }
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    if (legacy !== null) {
+      const oldTitles = JSON.parse(legacy);
+      const migrated = EPISODES.filter(ep => oldTitles.includes(ep.title)).map(ep => ep.id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return new Set(migrated);
+    }
+  } catch (error) {
+    console.warn("Could not load saved progress:", error);
+  }
+  return new Set(EPISODES.slice(0, INITIAL_WATCHED_COUNT).map(ep => ep.id));
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...watched]));
+  } catch (e) {
+    console.warn("Progress could not be saved.", e);
+  }
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[ch]));
+}
+
+async function copyTitle(text, button) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    document.body.removeChild(textarea);
+  }
+  button.textContent = "Copied";
+  button.classList.add("copied");
+  clearTimeout(button._copyTimer);
+  button._copyTimer = setTimeout(() => {
+    button.textContent = "Copy";
+    button.classList.remove("copied");
+  }, 1400);
+}
+
+function filteredEpisodes() {
+  const query = document.getElementById("search").value.trim().toLowerCase();
+  const creator = document.getElementById("creator-filter").value;
+  const season = document.getElementById("season-filter").value;
+  return EPISODES.filter(ep => {
+    const isWatched = watched.has(ep.id);
+    return (!query || ep.title.toLowerCase().includes(query) || ep.creator.toLowerCase().includes(query))
+      && (creator === "all" || ep.creator.toLowerCase() === creator)
+      && (season === "all" || String(ep.season) === season)
+      && (statusFilter === "all" || (statusFilter === "watched" ? isWatched : !isWatched));
+  });
+}
+
+function render() {
+  const shown = filteredEpisodes();
+  const nextEp = EPISODES.find(ep => !watched.has(ep.id));
+  const host = document.getElementById("seasons");
+  host.innerHTML = "";
+
+  [1, 2, 3].forEach(season => {
+    const all = EPISODES.filter(ep => ep.season === season);
+    const visible = shown.filter(ep => ep.season === season);
+    if (!visible.length) return;
+
+    const done = all.filter(ep => watched.has(ep.id)).length;
+    const section = document.createElement("section");
+    section.className = "season";
+    const saga = all[0].saga;
+
+    section.innerHTML = `
+      <div class="season-head">
+        <div>
+          <div class="season-kicker">Season ${season}</div>
+          <h2 class="season-title">${escapeHTML(saga)}</h2>
+        </div>
+        <div class="season-right">
+          <span class="season-count">${done} / ${all.length}</span>
+          <button class="season-action" data-season="${season}" type="button">${done === all.length ? "Mark unwatched" : "Mark watched"}</button>
+        </div>
+      </div>
+      <div class="season-track">
+        <div class="season-fill" style="width:${all.length ? (done / all.length) * 100 : 0}%;background:${COLORS[season]}"></div>
+      </div>
+      <div class="episode-list"></div>`;
+
+    const list = section.querySelector(".episode-list");
+    visible.forEach(ep => {
+      const isDone = watched.has(ep.id);
+      const isUpNext = nextEp && ep.id === nextEp.id;
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(ep.title)}`;
+
+      const row = document.createElement("div");
+      row.id = `row-${ep.id}`;
+      row.className = "episode" + (isDone ? " watched" : "") + (isUpNext ? " up-next" : "");
+      row.setAttribute("role", "checkbox");
+      row.setAttribute("aria-checked", String(isDone));
+      row.setAttribute("tabindex", "0");
+      row.setAttribute("aria-label", `${ep.title}, ${ep.creator}, ${isDone ? "watched" : "not watched"}`);
+
+      row.innerHTML = `
+        <div class="check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="ep-num">${ep.id.slice(3)}</div>
+        <div class="ep-title">${escapeHTML(ep.title)}</div>
+        <div class="ep-tags">
+          ${isUpNext ? '<span class="next-tag">Up Next</span>' : ""}
+          <div class="creator creator-${ep.creator.toLowerCase()}">${escapeHTML(ep.creator)}</div>
+        </div>
+        <div class="ep-actions">
+          <button class="ep-btn copy-btn" type="button" title="Copy episode title" aria-label="Copy ${escapeHTML(ep.title)}">Copy</button>
+          <a class="ep-btn view-btn" href="${ytUrl}" target="_blank" rel="noopener noreferrer" title="Search on YouTube" aria-label="View ${escapeHTML(ep.title)} on YouTube">View</a>
+        </div>`;
+
+      const copyBtn = row.querySelector(".copy-btn");
+      const viewBtn = row.querySelector(".view-btn");
+
+      copyBtn.addEventListener("click", event => {
+        event.stopPropagation();
+        copyTitle(ep.title, copyBtn);
+      });
+      copyBtn.addEventListener("keydown", event => event.stopPropagation());
+
+      viewBtn.addEventListener("click", event => event.stopPropagation());
+      viewBtn.addEventListener("keydown", event => event.stopPropagation());
+
+      const toggle = () => toggleEpisode(ep.id);
+      row.addEventListener("click", toggle);
+      row.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggle();
+        }
+      });
+
+      list.appendChild(row);
+    });
+
+    host.appendChild(section);
+  });
+
+  if (!shown.length) {
+    host.innerHTML = '<div class="empty">No episodes match those filters. Try changing your search or filters.</div>';
+  }
+
+  document.getElementById("result-count").textContent = `Showing ${shown.length} of ${EPISODES.length} episodes`;
+  updateStats(nextEp);
+}
+
+function toggleEpisode(id) {
+  if (watched.has(id)) {
+    watched.delete(id);
+  } else {
+    watched.add(id);
+  }
+  save();
+  render();
+}
+
+function updateStats(nextEp) {
+  const total = EPISODES.length;
+  const done = EPISODES.filter(ep => watched.has(ep.id)).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById("watched-total").textContent = done;
+  document.getElementById("episode-total").textContent = total;
+  document.getElementById("percentage").textContent = pct + "%";
+  document.getElementById("remaining").textContent = total - done;
+  document.getElementById("overall-fill").style.width = pct + "%";
+  document.getElementById("progress-fraction").textContent = `${done} / ${total}`;
+  document.getElementById("progress-caption").textContent =
+    pct === 100
+      ? "You've completed the entire story."
+      : done === 0
+      ? "Your journey starts here."
+      : `${total - done} episodes left in your journey.`;
+
+  const pill = document.getElementById("up-next-pill");
+  if (nextEp) {
+    pill.classList.remove("hidden");
+    pill.dataset.targetId = nextEp.id;
+    document.getElementById("up-next-meta").textContent = `Episode ${nextEp.id.slice(3)} • ${nextEp.creator}`;
+    document.getElementById("up-next-title").textContent = nextEp.title;
+  } else {
+    pill.classList.add("hidden");
+  }
+}
+
+document.getElementById("up-next-pill").addEventListener("click", () => {
+  const targetId = document.getElementById("up-next-pill").dataset.targetId;
+  if (!targetId) return;
+
+  let targetEl = document.getElementById(`row-${targetId}`);
+  if (!targetEl) {
+    // Reset filters if the next episode is currently filtered out
+    document.getElementById("search").value = "";
+    document.getElementById("creator-filter").value = "all";
+    document.getElementById("season-filter").value = "all";
+    statusFilter = "all";
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.status === "all"));
+    render();
+    targetEl = document.getElementById(`row-${targetId}`);
+  }
+
+  if (targetEl) {
+    const dashboardHeight = document.querySelector(".dashboard").offsetHeight || 140;
+    const top = targetEl.getBoundingClientRect().top + window.scrollY - dashboardHeight - 28;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    targetEl.focus({ preventScroll: true });
+  }
+});
+
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("creator-filter").addEventListener("change", render);
+document.getElementById("season-filter").addEventListener("change", render);
+
+document.querySelectorAll(".tab").forEach(button =>
+  button.addEventListener("click", () => {
+    statusFilter = button.dataset.status;
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === button));
+    render();
+  })
+);
+
+document.getElementById("seasons").addEventListener("click", event => {
+  const button = event.target.closest("[data-season]");
+  if (!button) return;
+  const season = Number(button.dataset.season);
+  const ids = EPISODES.filter(ep => ep.season === season).map(ep => ep.id);
+  const allDone = ids.every(id => watched.has(id));
+  ids.forEach(id => (allDone ? watched.delete(id) : watched.add(id)));
+  save();
+  render();
+});
+
+document.getElementById("reset-button").addEventListener("click", () => {
+  watched = new Set(EPISODES.slice(0, INITIAL_WATCHED_COUNT).map(ep => ep.id));
+  save();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
