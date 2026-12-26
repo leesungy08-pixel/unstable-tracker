@@ -1159,7 +1159,6 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   signInWithRedirect,
-  getRedirectResult,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
@@ -1425,39 +1424,8 @@ async function save() {
     );
     setSyncState("synced", "Synced");
   } catch (err) {
-    console.error("Cloud sync failed:", err?.code || err, err);
-    setSyncState("error", err?.code === "permission-denied" ? "Permission denied" : "Sync error");
-  }
-}
-
-async function syncOnLogin(user) {
-  setSyncState("syncing", "Syncing…");
-  try {
-    const ref = doc(db, "users", user.uid);
-    const snap = await getDoc(ref);
-    const localIds = [...watched];
-    const merged = snap.exists()
-      ? [...new Set([...sanitizeIds(snap.data().watchedIds), ...localIds])]
-      : localIds;
-
-    watched = new Set(merged);
-    saveLocal();
-    render();
-
-    await setDoc(
-      ref,
-      {
-        watchedIds: merged,
-        email: user.email || null,
-        displayName: user.displayName || null,
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
-    setSyncState("synced", "Synced");
-  } catch (err) {
-    console.error("Initial cloud sync failed:", err?.code || err, err);
-    setSyncState("error", err?.code === "permission-denied" ? "Permission denied" : "Sync error");
+    console.error("Cloud sync failed:", err);
+    setSyncState("error", "Sync error");
   }
 }
 
@@ -1523,33 +1491,20 @@ document.getElementById("auth-btn").addEventListener("click", async () => {
       await signInWithPopup(auth, provider);
     }
   } catch (err) {
-    if (
-      err?.code === "auth/popup-blocked" ||
-      err?.code === "auth/operation-not-supported-in-this-environment" ||
-      err?.code === "auth/cancelled-popup-request"
-    ) {
+    if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
       try {
-        setSyncState("syncing", "Redirecting…");
         await signInWithRedirect(auth, provider);
         return;
       } catch (redirectErr) {
-        console.error("Redirect sign-in error:", redirectErr?.code || redirectErr, redirectErr);
-        setSyncState("error", "Sign-in failed");
+        console.error("Redirect sign-in error:", redirectErr);
       }
     } else if (err?.code !== "auth/popup-closed-by-user") {
-      console.error("Authentication error:", err?.code || err, err);
-      setSyncState("error", err?.code === "auth/unauthorized-domain" ? "Domain not allowed" : "Sign-in failed");
+      console.error("Authentication error:", err);
+      setSyncState("error", "Sign-in failed");
     }
   } finally {
     authBusy = false;
     refreshAuthUI();
-  }
-});
-
-getRedirectResult(auth).catch(err => {
-  if (err?.code) {
-    console.error("Redirect result error:", err.code, err);
-    setSyncState("error", "Sign-in failed");
   }
 });
 
