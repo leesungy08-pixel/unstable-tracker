@@ -1357,7 +1357,7 @@ const provider = new GoogleAuthProvider();
 
 const STORAGE_KEY = "unstable-universe-tracker-v6";
 const LEGACY_KEY = "unstable_tracker_v5_pro";
-const INITIAL_WATCHED_COUNT = 26;
+const INITIAL_WATCHED_COUNT = 0;
 const COLORS = { 1: "#60a5fa", 2: "#f472b6", 3: "#fb923c" };
 const VALID_IDS = new Set(EPISODES.map(ep => ep.id));
 
@@ -1407,6 +1407,19 @@ function setSyncState(state, text) {
   labelEl.textContent = text;
 }
 
+function syncErrorLabel(error) {
+  switch (error?.code) {
+    case "permission-denied":
+      return "Sync blocked by Firestore rules";
+    case "unauthenticated":
+      return "Sign in again to sync";
+    case "unavailable":
+      return "Offline; saved on this device";
+    default:
+      return "Sync error; saved on this device";
+  }
+}
+
 async function save() {
   saveLocal();
   if (!currentUser) return;
@@ -1425,7 +1438,7 @@ async function save() {
     setSyncState("synced", "Synced");
   } catch (err) {
     console.error("Cloud sync failed:", err);
-    setSyncState("error", "Sync error");
+    setSyncState("error", syncErrorLabel(err));
   }
 }
 
@@ -1456,7 +1469,7 @@ async function syncOnLogin(user) {
     setSyncState("synced", "Synced");
   } catch (err) {
     console.error("Initial cloud sync failed:", err);
-    setSyncState("error", "Sync error");
+    setSyncState("error", syncErrorLabel(err));
   }
 }
 
